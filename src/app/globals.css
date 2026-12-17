@@ -1,0 +1,225 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0e0a08;
+  --color-soil: #18120e;
+  --color-bark: #2a1f18;
+  --color-hide: #c9a57d;
+  --color-bone: #f2eadc;
+  --color-red: #d21f2b;
+  --color-green: #178a45;
+
+  --font-display: var(--font-display-face), "Arial Narrow", sans-serif;
+  --font-serif: var(--font-serif-face), Georgia, serif;
+  --font-sans: var(--font-sans-face), system-ui, sans-serif;
+
+  --ease-strike: cubic-bezier(0.2, 0.9, 0.1, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  background: var(--color-ink);
+}
+
+html,
+body {
+  overflow-x: clip; /* safety net: no sideways scroll on phones */
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-bone);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-red);
+  color: var(--color-bone);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-hide);
+  outline-offset: 3px;
+}
+
+/* Film grain over the whole page: gives the dark grounds the texture of hide and earth. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Beadwork tile (see components/bead-band.tsx). */
+.bead-band {
+  height: 14px;
+  background-color: var(--color-ink);
+  background-size: 28px 14px;
+  background-repeat: repeat-x;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 24'%3E%3Crect width='48' height='24' fill='%230e0a08'/%3E%3Cpath d='M0 24 12 0 24 24Z' fill='%23d21f2b'/%3E%3Cpath d='M24 24 36 0 48 24Z' fill='%23178a45'/%3E%3Cpath d='M12 0 24 24 36 0Z' fill='%23f2eadc'/%3E%3Cpath d='M18 12 24 4 30 12 24 20Z' fill='%230e0a08'/%3E%3Ccircle cx='24' cy='12' r='2' fill='%23d21f2b'/%3E%3C/svg%3E");
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 900ms var(--ease-strike),
+    transform 900ms var(--ease-strike);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero: slow push-in on the photo, words struck in one after another. */
+@keyframes push-in {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.hero-photo {
+  animation: push-in 14s var(--ease-strike) both;
+}
+
+@keyframes strike {
+  0% {
+    opacity: 0;
+    transform: translateY(0.35em) scaleY(1.25);
+    filter: blur(6px);
+  }
+  60% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.strike {
+  animation: strike 1100ms var(--ease-strike) both;
+}
+
+/* Drumbeat pulse: three beats, then a rest. */
+@keyframes beat {
+  0%,
+  12%,
+  24% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  6%,
+  18%,
+  30% {
+    transform: scale(1.6);
+    opacity: 1;
+  }
+  31%,
+  100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+}
+.beat {
+  animation: beat 2.4s ease-out infinite;
+}
+
+@keyframes scroll-line {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  51% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+.scroll-line {
+  animation: scroll-line 2.4s var(--ease-strike) infinite;
+}
+
+/* Mobile menu (components/nav.tsx): curtain drops from the top, items rise in sequence. */
+.menu-curtain {
+  visibility: hidden;
+  clip-path: inset(0 0 100% 0);
+  transition:
+    clip-path 550ms var(--ease-strike),
+    visibility 0s linear 550ms;
+}
+.menu-curtain[data-open="true"] {
+  visibility: visible;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 650ms var(--ease-strike);
+}
+.menu-item {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
+}
+.menu-curtain[data-open="true"] .menu-item {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 600ms var(--ease-strike),
+    transform 700ms var(--ease-strike);
+  transition-delay: calc(160ms + var(--i, 0) * 55ms);
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Native dialog backdrop for the lightbox and the video player. */
+dialog::backdrop {
+  background: rgb(14 10 8 / 0.94);
+  backdrop-filter: blur(6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .hero-photo,
+  .strike,
+  .beat,
+  .scroll-line {
+    animation: none;
+  }
+  .menu-curtain,
+  .menu-curtain[data-open="true"],
+  .menu-item,
+  .menu-curtain[data-open="true"] .menu-item {
+    transition: none;
+  }
+}
+
+/* The floating booking bar steps aside while the mobile menu is open. */
+html:has(#mobile-menu[data-open="true"]) .book-bar {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 150ms;
+}
